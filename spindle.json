@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": "Lumiverse Suite",
   "identifier": "lumiverse_suite",
   "author": "Sereya",
-  "github": "https://github.com/I-Sereya-I/lumiverse_suite",
-  "homepage": "https://github.com/I-Sereya-I/lumiverse_suite",
+  "github": "https://github.com/clovergirl99/lumiverse_suite2",
+  "homepage": "https://github.com/clovergirl99/lumiverse_suite2",
   "description": "The unified Lumiverse productivity and interface feature suite.",
   "dev_mode": true,
   "permissions": [
@@ -18,4 +18,3 @@
   "entry_frontend": "dist/frontend.js",
   "minimum_lumiverse_version": "0.1.0"
 }
-

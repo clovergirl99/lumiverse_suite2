@@ -87,9 +87,11 @@ function harness() {
     },
     core: { get: () => undefined, watch: () => () => undefined, list: () => [] },
   }
+  let uuidSequence = 0
   const context = {
     moduleId: 'chat_controls',
     host: {
+      uuid: { v4: () => `00000000-0000-4000-8000-${String(++uuidSequence).padStart(12, '0')}` },
       ui,
       permissions: { getGranted: () => permissionRead ? permissionRead() : Promise.resolve(granted), request: () => { requests++; return Promise.resolve([]) } },
       events: { on: (event: string, listener: (payload: unknown) => void) => {
@@ -1197,6 +1199,9 @@ function integratedHarness() {
 describe('Hidden Controls module integration', () => {
   test('one tab, close-only launch, captured pointer then click after tab return, unique saved rule and clean unload', async () => {
     const h = integratedHarness(); await h.module.start(h.context)
+    const previousCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto')
+    Object.defineProperty(globalThis, 'crypto', { configurable: true, get() { throw new Error('Browser crypto is unavailable on HTTP/LAN') } })
+    cleanups.push(() => { if (previousCrypto) Object.defineProperty(globalThis, 'crypto', previousCrypto); else Reflect.deleteProperty(globalThis, 'crypto') })
     const m = h.admit(); let native = 0
     m.control.innerHTML = '<span>Inspect icon</span>'; m.control.disabled = true
     m.control.addEventListener('pointerdown', () => { native++ }); m.control.addEventListener('click', () => { native++ })
@@ -1217,7 +1222,7 @@ describe('Hidden Controls module integration', () => {
     await h.flush(); await h.flush()
     const payload = h.settingsValues.get(CHAT_CONTROLS_RULES_KEY) as { schemaVersion: number; rules: ChatControlRule[] }
     expect(payload).toMatchObject({ schemaVersion: 1, rules: [{ enabled: true, label: 'Inspect icon', target: { ownerIdentifier: 'unknown_tools', mount: 'chat_header_right', kind: 'control', semanticAttribute: 'data-toolbar-action', semanticValue: 'inspect' } }] })
-    expect(payload.rules[0].id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(payload.rules[0].id).toBe('00000000-0000-4000-8000-000000000001')
     expect(m.root.querySelector('[data-control-picker]')).toBeNull()
     expect(m.root.hasAttribute('data-dock-request')).toBe(false)
     await h.module.stop()

@@ -101,7 +101,7 @@ export function createChatControlsModule(): SuiteModule {
           returnFocus: () => undefined,
           onPick(candidate) {
             if (!active || generation !== current || !controller.getState().available) return
-            const added = controller.addRule({ id: crypto.randomUUID(), enabled: true, label: candidate.label, target: candidate.target })
+            const added = controller.addRule({ id: context.host.uuid.v4(), enabled: true, label: candidate.label, target: candidate.target })
             if (added) { uiError = undefined; void controller.save() }
             else uiError = 'This control already has a rule, or is no longer supported.'
             // Keep completed picker handle: its one-shot native click guard still owns this sequence.

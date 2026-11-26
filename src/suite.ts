@@ -23,6 +23,11 @@ import {
  * published types directly.
  */
 export interface SuitePublicHostSurfaces {
+  /** Current host UUID API; older pinned SDK declarations omit this surface. */
+  readonly uuid: {
+    v4(): string
+    v7(): string
+  }
   /** Style injection with suite scope options; extends the host DOM helper. */
   readonly dom?: SuiteDOMAPI
   /** Flattened descriptor field accepted by suite test doubles. */

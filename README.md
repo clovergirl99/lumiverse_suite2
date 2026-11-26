@@ -1,5 +1,20 @@
 # Lumiverse Suite
 
+## HTTP/LAN compatibility fork — v2.0.1
+
+Install from https://github.com/clovergirl99/lumiverse_suite2. This fork of
+[I-Sereya-I/lumiverse_suite](https://github.com/I-Sereya-I/lumiverse_suite) replaces
+the Hidden Controls UUID call with Lumiverse’s host UUID API, fixing the blocked
+frontend-capability error on updated Lumiverse builds and HTTP/LAN connections.
+A prebuilt `dist/frontend.js` is included for installation from GitHub.
+
+The installed identifier stays `lumiverse_suite`, preserving the suite’s existing
+settings. Use this fork as the replacement for the original Suite, then reload
+Lumiverse. The suite’s layout, features, and permission declarations are unchanged.
+
+Original author: Sereya. The upstream documentation follows.
+
+
 `lumiverse_suite` is Lumiverse's single installable P19 frontend extension. It
 ships a nine-module feature suite as one repository and one install record. The
 module identifiers below are registry IDs, not independently installable
@@ -205,8 +220,8 @@ bun run test
 
 `bun run build` bundles `src/index.ts` for the browser as ESM at
 `dist/frontend.js`. `bun run test` invokes the package's `bun test` suite.
-`bun run typecheck` and `bun run lint` are also available package scripts. Keep
-`dist/` untracked so the host can perform its own frontend build.
+`bun run typecheck` and `bun run lint` are also available package scripts. This fork commits `dist/frontend.js` for installation from GitHub; rebuild it
+after changing frontend source.
 
 ## Local deployment
 
