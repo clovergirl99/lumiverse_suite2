@@ -1,4 +1,5 @@
 import { createSuite } from './suite'
+import { installDrawerNavigation } from './shared/drawer-navigation'
 import { installThemeBridge } from './shared/theme'
 import { createLoreIndicatorModule } from './modules/lore_indicator'
 import { createQuickToolbarModule } from './modules/quick_toolbar'
@@ -34,6 +35,7 @@ export async function setup(
   ])
 
   let teardownStarted = false
+  let disposeDrawerNavigation: (() => void) | undefined
   let unregisterHostTeardown: (() => void) | undefined
   const teardown = async (): Promise<void> => {
     if (teardownStarted) return
@@ -45,7 +47,11 @@ export async function setup(
         unregisterHostTeardown?.()
       } finally {
         unregisterHostTeardown = undefined
-        disposeThemeBridge()
+        try {
+          disposeDrawerNavigation?.()
+        } finally {
+          disposeThemeBridge()
+        }
       }
     }
   }
@@ -54,6 +60,7 @@ export async function setup(
   })
 
   try {
+    disposeDrawerNavigation = installDrawerNavigation(ctx)
     await suite.start()
     unregisterHostTeardown = ctx.onTeardown?.(hostTeardown)
   } catch (error) {

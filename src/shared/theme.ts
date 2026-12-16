@@ -11,13 +11,6 @@ const themeBridgeCss = `:root {
   --lumiverse-suite-shadow: var(--lumiverse-shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.3));
   --lumiverse-suite-transition: var(--lumiverse-transition, 200ms ease);
   --lumiverse-suite-font-family: var(--lumiverse-font-family, sans-serif);
-}
-
-/* Lumiverse hides the closed drawer. Themes can keep its navigation rail in
-   view as a desktop sidebar or mobile top bar. Restore visibility on the
-   rail so its navigation and Settings buttons still receive input. */
-[data-lumiverse-surface="viewport-drawer"] > [data-spindle-mount="sidebar"] {
-  visibility: visible;
 }`
 
 type ThemeBridgeEntry = {
@@ -29,7 +22,7 @@ const bridges = new WeakMap<object, ThemeBridgeEntry>()
 const globalBridgeKey: object = {}
 
 /**
- * Installs Suite theme tokens and navigation compatibility CSS. The returned
+ * Installs suite-only tokens that follow the host's active theme. The returned
  * disposer is idempotent and removes the bridge after its final owner stops.
  */
 export function installThemeBridge(addStyle: (css: string) => () => void, owner: object = globalBridgeKey): () => void {

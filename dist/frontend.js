@@ -270,6 +270,79 @@ function createSuite(ctx, registrations = []) {
   };
 }
 
+// src/shared/drawer-navigation.ts
+var CLOSED_NAVIGATION_CSS = `
+/* Keep the existing tab and Settings buttons in view while the panel is closed. */
+[data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) {
+  transform: none !important;
+}
+
+[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] {
+  display: flex !important;
+  width: max-content !important;
+  pointer-events: none;
+  overflow: visible;
+}
+
+[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] > :not([data-spindle-mount="sidebar"]),
+[data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) > button {
+  display: none !important;
+}
+
+[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] > [data-spindle-mount="sidebar"] {
+  display: flex !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  visibility: visible !important;
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  [data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) {
+    position: relative !important;
+    inset: auto !important;
+    order: -1;
+    flex: none;
+  }
+
+  [data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] {
+    width: 100% !important;
+    height: auto;
+  }
+}`;
+function installDrawerNavigation(ctx) {
+  const events = ctx.ui?.events;
+  if (!events?.getDrawerState || !events.onDrawerChange)
+    return () => {
+      return;
+    };
+  let removeStyle;
+  const update = ({ open }) => {
+    if (open) {
+      removeStyle?.();
+      removeStyle = undefined;
+    } else {
+      removeStyle ??= ctx.dom.addStyle(CLOSED_NAVIGATION_CSS);
+    }
+  };
+  const unsubscribe = events.onDrawerChange(update);
+  try {
+    update(events.getDrawerState());
+  } catch (error) {
+    unsubscribe();
+    throw error;
+  }
+  return () => {
+    try {
+      unsubscribe();
+    } finally {
+      removeStyle?.();
+      removeStyle = undefined;
+    }
+  };
+}
+
 // src/shared/theme.ts
 var themeBridgeCss = `:root {
   --lumiverse-suite-surface: var(--lumiverse-bg, #1c1826);
@@ -284,13 +357,6 @@ var themeBridgeCss = `:root {
   --lumiverse-suite-shadow: var(--lumiverse-shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.3));
   --lumiverse-suite-transition: var(--lumiverse-transition, 200ms ease);
   --lumiverse-suite-font-family: var(--lumiverse-font-family, sans-serif);
-}
-
-/* Lumiverse hides the closed drawer. Themes can keep its navigation rail in
-   view as a desktop sidebar or mobile top bar. Restore visibility on the
-   rail so its navigation and Settings buttons still receive input. */
-[data-lumiverse-surface="viewport-drawer"] > [data-spindle-mount="sidebar"] {
-  visibility: visible;
 }`;
 var bridges = new WeakMap;
 var globalBridgeKey = {};
@@ -7843,6 +7909,7 @@ async function setup(ctx) {
     { module: createHomepageLibraryModule(), enabled: true }
   ]);
   let teardownStarted = false;
+  let disposeDrawerNavigation;
   let unregisterHostTeardown;
   const teardown = async () => {
     if (teardownStarted)
@@ -7855,7 +7922,11 @@ async function setup(ctx) {
         unregisterHostTeardown?.();
       } finally {
         unregisterHostTeardown = undefined;
-        disposeThemeBridge();
+        try {
+          disposeDrawerNavigation?.();
+        } finally {
+          disposeThemeBridge();
+        }
       }
     }
   };
@@ -7863,6 +7934,7 @@ async function setup(ctx) {
     console.error("[Lumiverse Suite] Host teardown failed:", error);
   });
   try {
+    disposeDrawerNavigation = installDrawerNavigation(ctx);
     await suite.start();
     unregisterHostTeardown = ctx.onTeardown?.(hostTeardown);
   } catch (error) {
