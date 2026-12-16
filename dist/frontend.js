@@ -284,6 +284,13 @@ var themeBridgeCss = `:root {
   --lumiverse-suite-shadow: var(--lumiverse-shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.3));
   --lumiverse-suite-transition: var(--lumiverse-transition, 200ms ease);
   --lumiverse-suite-font-family: var(--lumiverse-font-family, sans-serif);
+}
+
+/* Lumiverse hides the closed drawer. Themes can keep its navigation rail in
+   view as a desktop sidebar or mobile top bar. Restore visibility on the
+   rail so its navigation and Settings buttons still receive input. */
+[data-lumiverse-surface="viewport-drawer"] > [data-spindle-mount="sidebar"] {
+  visibility: visible;
 }`;
 var bridges = new WeakMap;
 var globalBridgeKey = {};
