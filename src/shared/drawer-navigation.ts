@@ -1,24 +1,29 @@
 import type { SuiteHostContext } from '../suite'
 
+// Canvas owns the taskbar when it takes over the primary drawer.
+const NATIVE_APP = 'html:not(.sidebar-ux-canvas-main-active) [data-app-root]:not([data-duo-layout])'
+const DRAWER_WRAPPER = `${NATIVE_APP} > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer])`
+const DRAWER = `${NATIVE_APP} > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"]`
+
 const CLOSED_NAVIGATION_CSS = `
 /* Keep the existing tab and Settings buttons in view while the panel is closed. */
-[data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) {
+${DRAWER_WRAPPER} {
   transform: none !important;
 }
 
-[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] {
+${DRAWER} {
   display: flex !important;
   width: max-content !important;
   pointer-events: none;
   overflow: visible;
 }
 
-[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] > :not([data-spindle-mount="sidebar"]),
-[data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) > button {
+${DRAWER} > :not([data-spindle-mount="sidebar"]),
+${DRAWER_WRAPPER} > button {
   display: none !important;
 }
 
-[data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] > [data-spindle-mount="sidebar"] {
+${DRAWER} > [data-spindle-mount="sidebar"] {
   display: flex !important;
   position: relative !important;
   inset: auto !important;
@@ -28,14 +33,14 @@ const CLOSED_NAVIGATION_CSS = `
 }
 
 @media (max-width: 600px) {
-  [data-app-root]:not([data-duo-layout]) > :has(> [data-lumiverse-surface="viewport-drawer"]):not([data-duo-drawer]) {
+  ${DRAWER_WRAPPER} {
     position: relative !important;
     inset: auto !important;
     order: -1;
     flex: none;
   }
 
-  [data-app-root]:not([data-duo-layout]) > :not([data-duo-drawer]) > [data-lumiverse-surface="viewport-drawer"] {
+  ${DRAWER} {
     width: 100% !important;
     height: auto;
   }

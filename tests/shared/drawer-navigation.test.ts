@@ -36,6 +36,11 @@ test('keeps the native navigation on screen while closed and restores the normal
     notify?.({ open: false })
     notify?.({ open: false })
     expect(doc.querySelectorAll('style')).toHaveLength(1)
+    doc.documentElement.classList.add('sidebar-ux-canvas-main-active')
+    expect(style('#handle').display).toBe('inline-block')
+    expect(style('#panel').display).toBe('block')
+    doc.documentElement.classList.remove('sidebar-ux-canvas-main-active')
+    expect(style('#panel').display).toBe('none')
     doc.getElementById('wrapper')?.setAttribute('data-duo-drawer', '')
     expect(style('#panel').display).toBe('block')
   } finally {
